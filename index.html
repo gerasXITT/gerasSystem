@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GeraSX — HWID Key Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #a855f7;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-orb {
+    position: fixed;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,58,237,.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    top: -100px; left: -100px;
+    animation: floatOrb 8s ease-in-out infinite;
+  }
+  .glow-orb2 {
+    right: -100px; bottom: -100px; left: auto; top: auto;
+    background: radial-gradient(circle, rgba(168,85,247,.1) 0%, transparent 70%);
+    animation: floatOrb 10s ease-in-out infinite reverse;
+  }
+  @keyframes floatOrb {
+    0%,100% { transform: translate(0,0); }
+    50% { transform: translate(30px, 30px); }
+  }
+
+  /* HEADER */
+  header {
+    position: relative; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 40px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,.8);
+    backdrop-filter: blur(10px);
+  }
+  .logo {
+    font-size: 1.4rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent2), #c084fc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--muted); -webkit-text-fill-color: var(--muted); font-weight: 400; }
+  #headerUser {
+    display: flex; gap: 10px; align-items: center;
+    font-size: .85rem; color: var(--muted);
+  }
+  #headerUser strong { color: var(--accent2); }
+  .btn-sm {
+    padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer;
+    font-family: var(--sans); font-size: .8rem; transition: all .2s;
+  }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent2); }
+
+  /* MAIN */
+  main {
+    position: relative; z-index: 5;
+    max-width: 500px; margin: 0 auto;
+    padding: 60px 20px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(124,58,237,.15); border: 1px solid rgba(124,58,237,.3);
+    color: var(--accent2); padding: 4px 12px; border-radius: 99px;
+    font-size: .75rem; letter-spacing: 1px; text-transform: uppercase;
+    width: fit-content;
+  }
+  .hero-tag::before { content: '●'; font-size: .5rem; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  h1 {
+    font-size: 2.2rem; font-weight: 800; line-height: 1.15;
+    letter-spacing: -1px;
+  }
+  h1 em { font-style: normal; color: var(--accent2); }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 4px;
+    background: var(--bg);
+    border-radius: 8px; padding: 4px;
+    margin-bottom: 24px;
+  }
+  .tab {
+    flex: 1; padding: 8px; border-radius: 6px;
+    border: none; background: transparent; color: var(--muted);
+    cursor: pointer; font-family: var(--sans); font-size: .85rem;
+    font-weight: 600; transition: all .2s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* FORM */
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  label { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: .95rem;
+    transition: border-color .2s;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+
+  .btn {
+    width: 100%; padding: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 8px;
+    color: #fff; font-family: var(--sans);
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: opacity .2s, transform .1s;
+    letter-spacing: .3px;
+  }
+  .btn:hover { opacity: .9; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .create-link {
+    text-align: center; margin-top: 14px;
+    font-size: .82rem; color: var(--muted);
+  }
+  .create-link a {
+    color: var(--accent2); text-decoration: none; font-weight: 600;
+  }
+  .create-link a:hover { text-decoration: underline; }
+
+  /* PAINEL LOGADO */
+  #dashPanel { display: none; flex-direction: column; gap: 20px; }
+  
+  .welcome-msg {
+    font-size: 1rem; color: var(--text);
+    line-height: 1.7;
+  }
+  .welcome-msg a {
+    color: var(--accent2); font-weight: 700; text-decoration: none;
+  }
+  .welcome-msg a:hover { text-decoration: underline; }
+
+  .plan-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 8px;
+    font-size: .85rem; font-weight: 600;
+    border: 1px solid;
+  }
+  .plan-badge.active { background: rgba(34,197,94,.1); border-color: rgba(34,197,94,.3); color: var(--green); }
+  .plan-badge.none { background: rgba(239,68,68,.08); border-color: rgba(239,68,68,.2); color: var(--red); }
+
+  /* KEY RESULT */
+  .key-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: .9rem;
+    color: var(--green);
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px;
+    word-break: break-all;
+  }
+  .copy-btn {
+    background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.3);
+    color: var(--green); padding: 5px 10px; border-radius: 6px;
+    cursor: pointer; font-size: .75rem; white-space: nowrap;
+    font-family: var(--sans); transition: all .2s;
+  }
+  .copy-btn:hover { background: rgba(34,197,94,.25); }
+
+  .keys-list { display: flex; flex-direction: column; gap: 8px; }
+  .key-item {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px;
+    font-family: var(--mono); font-size: .78rem;
+    color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .key-item .kv { color: var(--text); }
+
+  /* MSG */
+  .msg {
+    padding: 10px 14px; border-radius: 8px;
+    font-size: .85rem; display: none;
+  }
+  .msg.ok { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.25); color: var(--green); display: block; }
+  .msg.err { background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.2); color: var(--red); display: block; }
+
+  /* PLANS SECTION */
+  .plans-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+  }
+  .plan-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; text-align: center;
+  }
+  .plan-card .pname { font-weight: 700; font-size: .95rem; color: var(--text); }
+  .plan-card .pprice { font-size: 1.1rem; color: var(--accent2); font-weight: 800; margin: 4px 0; }
+  .plan-card .pdesc { font-size: .72rem; color: var(--muted); line-height: 1.5; }
+
+  footer {
+    position: relative; z-index: 5;
+    text-align: center; padding: 30px;
+    color: var(--muted); font-size: .78rem;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent2); text-decoration: none; }
+
+  @media(max-width:480px) {
+    header { padding: 14px 20px; }
+    main { padding: 40px 16px; }
+    h1 { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+<div class="glow-orb"></div>
+<div class="glow-orb glow-orb2"></div>
+
+<header>
+  <div class="logo">GeraSX <span>// keys</span></div>
+  <div id="headerUser">
+    <span id="hUserText" style="display:none">Olá, <strong id="hUsername"></strong></span>
+    <button class="btn-sm" id="hLogoutBtn" style="display:none" onclick="doLogout()">Sair</button>
+  </div>
+</header>
+
+<main>
+  <div>
+    <div class="hero-tag">Sistema Online</div>
+    <br>
+    <h1>Gere sua <em>HWID Key</em><br>em segundos.</h1>
+  </div>
+
+  <!-- AUTH CARD -->
+  <div class="card" id="authCard">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Entrar</button>
+      <button class="tab" onclick="switchTab('register')">Criar Conta</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Usuário</label>
+        <input type="text" id="loginUser" placeholder="seu usuário" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <div class="msg" id="loginMsg"></div>
+      <button class="btn" onclick="doLogin()">Entrar no gerador</button>
+      <p class="create-link">Ainda não tem conta? <a href="#" onclick="switchTab('register');return false;">criar conta</a></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label>Usuário</label>
+        <input type="text" id="regUser" placeholder="escolha um nome"/>
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="regPass" placeholder="mínimo 6 caracteres"/>
+      </div>
+      <div class="msg" id="regMsg"></div>
+      <button class="btn" onclick="doRegister()">Criar conta</button>
+      <p class="create-link">Já tem conta? <a href="#" onclick="switchTab('login');return false;">entrar</a></p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashPanel">
+    <!-- SEM PLANO -->
+    <div id="noPlanCard" class="card" style="display:none">
+      <p class="welcome-msg">
+        Para conseguir gerar, compre o crie seu painel
+        <a href="https://discord.gg/gerasxitt" target="_blank">AQUI</a>
+        no nosso Discord. Após adquirir um plano, você poderá gerar suas keys.
+      </p>
+      <br>
+      <div class="plans-grid" id="publicPlansList"></div>
+    </div>
+
+    <!-- COM PLANO -->
+    <div id="hasPlanCard" class="card" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+        <span class="plan-badge active" id="planBadge">✦ Plano Ativo</span>
+        <span style="font-size:.75rem;color:var(--muted)" id="planExpiry"></span>
+      </div>
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:18px" id="keyCounter"></div>
+      <button class="btn" id="genBtn" onclick="generateKey()">⚡ Gerar HWID Key</button>
+      <div class="msg" id="genMsg" style="margin-top:12px"></div>
+      <div id="keyResult" style="margin-top:14px;display:none">
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:6px">Sua key gerada:</div>
+        <div class="key-box">
+          <span id="keyText"></span>
+          <button class="copy-btn" onclick="copyKey()">Copiar</button>
+        </div>
+        <div id="keyExpiry" style="font-size:.75rem;margin-top:6px;font-family:var(--mono)"></div>
+      </div>
+    </div>
+
+    <!-- KEYS ANTERIORES -->
+    <div class="card" id="keysCard" style="display:none">
+      <div style="font-size:.85rem;font-weight:700;margin-bottom:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Suas Keys</div>
+      <div class="keys-list" id="keysList"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  GeraSX &copy; 2025 — 
+  <a href="https://discord.gg/gerasxitt" target="_blank">Discord</a>
+</footer>
+
+<script>
+  let currentUser = null;
+
+  async function checkSession() {
+    const r = await fetch('/api/me').then(x=>x.json());
+    if (r.ok) {
+      currentUser = r;
+      showDash(r);
+    }
+  }
+
+  function showDash(data) {
+    document.getElementById('authCard').style.display = 'none';
+    document.getElementById('dashPanel').style.display = 'flex';
+    document.getElementById('hUserText').style.display = 'inline';
+    document.getElementById('hUsername').textContent = data.username;
+    document.getElementById('hLogoutBtn').style.display = 'inline';
+
+    if (!data.plan || data.expired) {
+      document.getElementById('noPlanCard').style.display = 'block';
+      document.getElementById('hasPlanCard').style.display = 'none';
+      loadPublicPlans();
+    } else {
+      document.getElementById('noPlanCard').style.display = 'none';
+      document.getElementById('hasPlanCard').style.display = 'block';
+      document.getElementById('planBadge').textContent = `✦ Plano ${data.plan}`;
+      const exp = new Date(data.planExpiry);
+      document.getElementById('planExpiry').textContent = `Expira em ${exp.toLocaleDateString('pt-BR')}`;
+      document.getElementById('keyCounter').textContent = `${data.keysGenerated} de ${data.maxKeys} key(s) gerada(s)`;
+    }
+
+    if (data.keys && data.keys.length > 0) {
+      document.getElementById('keysCard').style.display = 'block';
+      const list = document.getElementById('keysList');
+      list.innerHTML = data.keys.map(k => {
+        const expLabel = k.isLifetime ? '♾ Vitalícia' : k.keyExpiry ? '⏱ ' + new Date(k.keyExpiry).toLocaleDateString('pt-BR') : '';
+        const expColor = k.isLifetime ? 'var(--green)' : 'var(--accent2)';
+        return `<div class="key-item">
+          <span class="kv">${k.key}</span>
+          <span style="font-size:.7rem;color:${expColor}">${expLabel}</span>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  async function loadPublicPlans() {
+    const r = await fetch('/api/admin/data').then(x=>x.json()).catch(()=>null);
+    // pega planos via endpoint público separado
+    const res = await fetch('/api/plans').then(x=>x.json()).catch(()=>({plans:[]}));
+    const el = document.getElementById('publicPlansList');
+    if (!res.plans || !res.plans.length) return;
+    el.innerHTML = res.plans.filter(p=>p.active).map(p=>`
+      <div class="plan-card">
+        <div class="pname">${p.name}</div>
+        <div class="pprice">${p.price}</div>
+        <div class="pdesc">${p.duration} dias<br>${p.maxKeys} key(s)</div>
+      </div>`).join('');
+  }
+
+  function switchTab(tab) {
+    document.getElementById('loginForm').style.display = tab==='login' ? 'block':'none';
+    document.getElementById('registerForm').style.display = tab==='register' ? 'block':'none';
+    document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register')));
+  }
+
+  function showMsg(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg; el.className = 'msg ' + type;
+    setTimeout(()=>{ el.className='msg'; }, 4000);
+  }
+
+  async function doLogin() {
+    const username = document.getElementById('loginUser').value.trim();
+    const password = document.getElementById('loginPass').value;
+    if (!username || !password) return showMsg('loginMsg','Preencha todos os campos.','err');
+    const r = await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})}).then(x=>x.json());
+    if (r.ok) { await checkSession(); }
+    else showMsg('loginMsg', r.msg, 'err');
+  }
+
+  async function doRegister() {
+    const username = document.getElementById('regUser').value.trim();
+    const password = document.getElementById('regPass').value;
+    const r = await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})}).then(x=>x.json());
+    showMsg('regMsg', r.msg, r.ok?'ok':'err');
+    if (r.ok) setTimeout(()=>switchTab('login'), 1500);
+  }
+
+  async function doLogout() {
+    await fetch('/api/logout',{method:'POST'});
+    location.reload();
+  }
+
+  async function generateKey() {
+    document.getElementById('genBtn').disabled = true;
+    document.getElementById('keyResult').style.display = 'none';
+    const r = await fetch('/api/generate',{method:'POST'}).then(x=>x.json());
+    document.getElementById('genBtn').disabled = false;
+    if (r.ok) {
+      document.getElementById('keyText').textContent = r.key;
+      document.getElementById('keyResult').style.display = 'block';
+      showMsg('genMsg','Key gerada com sucesso!','ok');
+      setTimeout(checkSession, 500);
+    } else if (r.msg === 'NOPLAN') {
+      showMsg('genMsg','Você precisa de um plano ativo. Compre no Discord!','err');
+    } else {
+      showMsg('genMsg', r.msg, 'err');
+    }
+  }
+
+  function copyKey() {
+    const k = document.getElementById('keyText').textContent;
+    navigator.clipboard.writeText(k).then(()=>{
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copiado!';
+      setTimeout(()=>btn.textContent='Copiar',2000);
+    });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('loginForm').style.display !== 'none') doLogin();
+      else doRegister();
+    }
+  });
+
+  checkSession();
+</script>
+</body>
+</html>
